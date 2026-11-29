@@ -1,5 +1,5 @@
 <!-- 
-main code
+Main code for ClinicFlow
 GNG1103 - MachinaTores B12
 -->
 
@@ -1067,17 +1067,16 @@ GNG1103 - MachinaTores B12
 </script>
 <script>
 (()=>{
-	
+	const dash=document.querySelector('#dashboard');
 	function openResource(resource){
-		if(resource==='schedule'){window.openStaffAppointments?.();return}
-		if(resource==='patients'){document.querySelector('#profileLinkNavButton')?.click();return}
-		if(resource==='reminders'){document.querySelector('#cfRemindersBtn')?.click();return}
-		if(resource==='updates'){document.querySelector('#notificationHistory')?.click();return}
+		if(resource==='schedule')window.openStaffAppointments?.();
+		else if(resource==='patients'||resource==='profiles')document.querySelector('#profileLinkNavButton')?.click();
+		else if(resource==='reminders')document.querySelector('#cfRemindersBtn')?.click();
+		else if(resource==='updates')document.querySelector('#notificationHistory')?.click();
+		else if(resource==='settings')document.querySelector('#headerSignIn')?.click();
 	}
-	dash.addEventListener('click',event=>{const resource=event.target.closest('.cf-resource');if(resource)openResource(resource.dataset.cfResource)});
-	dash.addEventListener('keydown',event=>{const resource=event.target.closest('.cf-resource');if(resource&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openResource(resource.dataset.cfResource)}});
-	new MutationObserver(enhanceResources).observe(dash,{childList:true,subtree:true});
-	enhanceResources();
+	dash?.addEventListener('click',event=>{const resource=event.target.closest('.cf-resource');if(resource)openResource(resource.dataset.cfResource)});
+	dash?.addEventListener('keydown',event=>{const resource=event.target.closest('.cf-resource');if(resource&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openResource(resource.dataset.cfResource)}});
 })();
 </script>
 <script>
@@ -1403,44 +1402,18 @@ GNG1103 - MachinaTores B12
 </script>
 <script>
 (()=>{
-	const topActions=document.querySelector('.top-actions');
-	if(!topActions)return;
-	const installButton=document.createElement('button');
-	installButton.type='button';
-	installButton.className='logout';
-	installButton.textContent='Install app';
-	installButton.setAttribute('aria-label','Install ClinicFlow app');
-	installButton.hidden=true;
-	topActions.insertBefore(installButton,topActions.firstChild);
-	let installPrompt=null;
-	const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-	const showInstall=()=>{installButton.hidden=!installPrompt||isStandalone()};
-	window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;showInstall()});
-	window.addEventListener('appinstalled',()=>{installPrompt=null;showInstall();installButton.textContent='App installed'});
-	installButton.addEventListener('click',async()=>{
-		if(!installPrompt)return;
-		const prompt=installPrompt;installPrompt=null;showInstall();
-		try{await prompt.prompt();await prompt.userChoice}catch(error){console.warn('App installation prompt was unavailable:',error)}
-	});
-	if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
-		window.addEventListener('load',async()=>{
-			try{
-				const registration=await navigator.serviceWorker.register('./sw.js');
-				registration.addEventListener('updatefound',()=>{
-					const worker=registration.installing;
-					if(worker)worker.addEventListener('statechange',()=>{
-						if(worker.state==='installed'&&navigator.serviceWorker.controller){
-							installButton.hidden=false;installButton.textContent='Update app';
-							installButton.onclick=()=>worker.postMessage({type:'SKIP_WAITING'});
-						}
-					});
-				});
-				navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});
-				showInstall();
-			}catch(error){console.warn('ClinicFlow offline support could not be enabled:',error)}
-		});
-	}
-})();
-</script>
-</body>
-</html>
+	if(window.__clinicFlowFrenchFix)return;window.__clinicFlowFrenchFix=true;
+	const KEY='clinicflow.lang.v1';
+	const FR={
+		'Sign in':'Se connecter','Sign out':'Se déconnecter','Profile':'Profil','Home':'Accueil','Appointments':'Rendez-vous','Notifications':'Notifications','Reminders':'Rappels','Find a clinic':'Trouver une clinique','Help':'Aide','Linked profiles':'Profils liés','Search':'Rechercher','Search ClinicFlow':'Rechercher dans ClinicFlow','Search results':'Résultats de recherche','No results found.':'Aucun résultat trouvé.',
+		'Patient':'Patient','Clinic staff':'Personnel de la clinique','Administration':'Administration','Email address':'Adresse courriel','Password':'Mot de passe','Remember me':'Se souvenir de moi','Forgot password?':'Mot de passe oublié?','Create an account':'Créer un compte','Full name':'Nom complet','Create password':'Créer un mot de passe','Create patient account':'Créer un compte patient','Create staff account':'Créer un compte du personnel','Create administration account':'Créer un compte d’administration','Your full name':'Votre nom complet','At least 8 characters':'Au moins 8 caractères','Enter your password':'Entrez votre mot de passe','you@example.com':'vous@exemple.com','Show password':'Afficher le mot de passe','Hide password':'Masquer le mot de passe','Reset password':'Réinitialiser le mot de passe','New password':'Nouveau mot de passe','Confirm new password':'Confirmer le nouveau mot de passe','Send reset code':'Envoyer le code de réinitialisation','Current password':'Mot de passe actuel','Save changes':'Enregistrer les modifications',
+		'Welcome to ClinicFlow':'Bienvenue sur ClinicFlow','Your care, all in one place':'Vos soins, tout en un seul endroit','Private & secure access':'Accès privé et sécurisé','Back to dashboard':'Retour au tableau de bord','Profile settings':'Paramètres du profil','Account settings':'Paramètres du compte','Manage appointments':'Gérer les rendez-vous','Book an appointment':'Prendre rendez-vous','Available times':'Heures disponibles','Confirm Timeslot':'Confirmer l’heure','Visit details':'Détails de la visite','Reason for visit':'Motif de la visite','Previous Step':'Étape précédente','Continue to confirmation':'Continuer vers la confirmation','Review your appointment':'Vérifiez votre rendez-vous','Appointment details':'Détails du rendez-vous','Complete booking':'Terminer la réservation','Reschedule':'Reporter','Cancel':'Annuler','Save new time':'Enregistrer la nouvelle heure','Keep current time':'Garder l’heure actuelle','Upcoming visits':'Visites à venir','Your care at a glance':'Vos soins en un coup d’œil','Next steps':'Prochaines étapes','Your account':'Votre compte','Recent updates':'Mises à jour récentes','Full notification history':'Historique complet des notifications','Show recent notifications':'Afficher les notifications récentes','NEW':'NOUVEAU','CANCELED':'ANNULÉ','Help center':'Centre d’aide','Find a clinic':'Trouver une clinique','Clinic name':'Nom de la clinique','Save clinic name':'Enregistrer le nom','Search clinics':'Rechercher des cliniques','Use my location':'Utiliser ma position','Clinic analytics':'Statistiques de la clinique','Booked':'Réservés','Canceled':'Annulés','All':'Tous','Attended':'Présent','No-show':'Absent','No-shows':'Absences','Attendance':'Présence','Send notification':'Envoyer une notification','Message everyone':'Écrire à tout le monde','Send reminder':'Envoyer un rappel','Unlink':'Dissocier','Clinic schedule':'Horaire de la clinique','Clinic overview':'Aperçu de la clinique','Your workspace':'Votre espace de travail','Clinic updates':'Nouvelles de la clinique','Need help?':'Besoin d’aide?','Today':'Aujourd’hui','Tomorrow':'Demain','Sun':'Dim','Mon':'Lun','Tue':'Mar','Wed':'Mer','Thu':'Jeu','Fri':'Ven','Sat':'Sam',
+		'Se connecter':'Se connecter','Se déconnecter':'Se déconnecter','Se souvenir de moi':'Se souvenir de moi','Se connecter':'Se connecter'
+	};
+	const originals=new WeakMap(),originalAttrs=new WeakMap();
+	function dynamic(text){
+		let m;
+		m=text.match(/^Welcome, (.+)$/);if(m)return`Bienvenue, ${m[1]}`;
+		m=text.match(/^(.+) results? for “(.+)”$/);if(m)return`${m[1]} résultat${m[1]==='1'?'':'s'} pour « ${m[2]} »`;
+		m=text.match(/^(.+) result(s)? for “(.+)”$/);if(m)return`${m[1]} résultat${m[1]==='1'?'':'s'} pour « ${m[3]} »`;
+		m=text.match(/^(
