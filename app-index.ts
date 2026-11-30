@@ -1,5 +1,5 @@
-import { LitElement } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { LitElement, html } from 'lit';
+import { customElement, state } from 'lit/decorators.js';
 
 // Web Awesome global styles + theme (replaces the Shoelace theme stylesheets).
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
@@ -18,19 +18,35 @@ import { appIndexStyles } from './app-index.styles';
 export class AppIndex extends LitElement {
   static styles = [appIndexStyles];
 
-  firstUpdated() {
+  @state()
+  private apiMessage = 'Checking ClinicFlow API...';
+
+  async firstUpdated() {
     router.addEventListener('route-changed', () => {
-      if ("startViewTransition" in document) {
-        document.startViewTransition(() => this.requestUpdate());
-      }
-      else {
+      if ('startViewTransition' in document) {
+        (document as any).startViewTransition(() => this.requestUpdate());
+      } else {
         this.requestUpdate();
       }
     });
+
+    try {
+      const response = await fetch('/api/hello');
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      this.apiMessage = data.message ?? 'Connected to ClinicFlow API!';
+    } catch (err) {
+      this.apiMessage = 'Could not reach /api/hello';
+      console.error('Error fetching /api/hello:', err);
+    }
   }
 
   render() {
-    // router config can be round in src/router.ts
-    return router.render();
+    return html`
+      <div>${this.apiMessage}</div>
+      ${router.render()}
+    `;
   }
 }
