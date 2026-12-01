@@ -1,24 +1,30 @@
+// @ts-ignore -- Lit must be installed as a project dependency for runtime bundling.
 import { LitElement, html } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
 
 // Web Awesome global styles + theme (replaces the Shoelace theme stylesheets).
+// @ts-ignore -- Vite can bundle this CSS even if TypeScript has no CSS declaration.
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
 // Point Web Awesome at a hosted copy of its assets (icons, etc.) since the
 // components are bundled by Vite and aren't colocated with their assets.
+// @ts-ignore -- Web Awesome must be installed as a project dependency for runtime bundling.
 import { setBasePath } from '@awesome.me/webawesome/dist/webawesome.js';
 setBasePath('https://cdn.jsdelivr.net/npm/@awesome.me/webawesome@3.10.0/dist');
 
+// @ts-ignore -- TypeScript may not resolve side-effect-only component modules.
 import './pages/app-home/app-home';
+// @ts-ignore -- TypeScript may not resolve side-effect-only component modules.
 import './components/header';
 import { router } from './router';
 
 import { appIndexStyles } from './app-index.styles';
 
-@customElement('app-index')
 export class AppIndex extends LitElement {
+  static properties = {
+    apiMessage: { state: true },
+  };
+
   static styles = [appIndexStyles];
 
-  @state()
   private apiMessage = 'Checking ClinicFlow API...';
 
   firstUpdated() {
@@ -27,9 +33,11 @@ export class AppIndex extends LitElement {
         startViewTransition?: (callback: () => void) => unknown;
       };
       if (transitionDocument.startViewTransition) {
-        transitionDocument.startViewTransition(() => this.requestUpdate());
+        transitionDocument.startViewTransition(() =>
+          (this as unknown as { requestUpdate: () => void }).requestUpdate(),
+        );
       } else {
-        this.requestUpdate();
+        (this as unknown as { requestUpdate: () => void }).requestUpdate();
       }
     });
 
@@ -57,3 +65,5 @@ export class AppIndex extends LitElement {
     `;
   }
 }
+
+customElements.define('app-index', AppIndex as unknown as CustomElementConstructor);
