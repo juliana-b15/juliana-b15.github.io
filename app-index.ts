@@ -21,15 +21,22 @@ export class AppIndex extends LitElement {
   @state()
   private apiMessage = 'Checking ClinicFlow API...';
 
-  async firstUpdated() {
+  firstUpdated() {
     router.addEventListener('route-changed', () => {
-      if ('startViewTransition' in document) {
-        (document as any).startViewTransition(() => this.requestUpdate());
+      const transitionDocument = document as Document & {
+        startViewTransition?: (callback: () => void) => unknown;
+      };
+      if (transitionDocument.startViewTransition) {
+        transitionDocument.startViewTransition(() => this.requestUpdate());
       } else {
         this.requestUpdate();
       }
     });
 
+    void this.checkApi();
+  }
+
+  private async checkApi(): Promise<void> {
     try {
       const response = await fetch('/api/hello');
       if (!response.ok) {
