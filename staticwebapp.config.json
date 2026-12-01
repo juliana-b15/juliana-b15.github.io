@@ -1,4 +1,14 @@
 {
+  "routes": [
+    {
+      "route": "/api/appointments",
+      "allowedRoles": ["authenticated"]
+    },
+    {
+      "route": "/api/appointments/*",
+      "allowedRoles": ["authenticated"]
+    }
+  ],
   "navigationFallback": {
     "rewrite": "index.html",
     "exclude": ["*.{css,js,mjs,ts,png,gif,ico,jpg,svg,json,woff2,ttf}"]
